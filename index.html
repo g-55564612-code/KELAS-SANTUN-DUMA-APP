@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelas Santun SMKDUMA</title>
+<meta name="description" content="Sistem Kelas Santun SMK Dato' Undang Musa Al-Haj — pemantauan adab & kesantunan pelajar.">
+<style>
+/* ============ TOKEN ============ */
+:root{
+  --paper:#FAF5EA; --panel:#FFFFFF; --ink:#12291F; --ink-2:#4A5D53;
+  --hijau:#0B3D2E; --daun:#14724F; --emas:#C9A227; --emas-2:#8A6D14;
+  --garis:#E4DCC8; --bayang:0 10px 30px rgba(11,61,46,.08);
+  --risiko:#C0392B; --sederhana:#E67E22; --baik:#2E9E5B; --terbaik:#C9A227;
+  --ringan:#B7950B;
+  --r:14px;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+[data-theme="gelap"]{
+  --paper:#08201A; --panel:#0E2E24; --ink:#EAF4EE; --ink-2:#9DBCAE;
+  --hijau:#DFF3E8; --daun:#4CC593; --emas:#E3C25A; --emas-2:#E3C25A;
+  --garis:#1C4436; --bayang:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* --- ANIMASI HIDUP --- */
+@keyframes naikMuncul{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes kelip{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes kelipEmas{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}50%{box-shadow:0 0 12px 2px rgba(201,162,39,.75)}}
+@keyframes tenunGerak{from{background-position:0 0}to{background-position:28px 0}}
+@keyframes denyutEmas{0%,100%{text-shadow:0 0 0 rgba(201,162,39,0)}50%{text-shadow:0 0 16px rgba(227,194,90,.85)}}
+@keyframes tumbuh{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pusing{from{opacity:0;transform:rotate(-50deg)}to{opacity:1;transform:rotate(0)}}
+@keyframes terapung{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.kad,.piagam,.stat,.kadKelas{animation:naikMuncul .55s ease backwards}
+.stat:nth-child(2){animation-delay:.1s}.stat:nth-child(3){animation-delay:.2s}
+.gridKelas .kadKelas:nth-child(2){animation-delay:.05s}.gridKelas .kadKelas:nth-child(3){animation-delay:.1s}
+.gridKelas .kadKelas:nth-child(4){animation-delay:.15s}.gridKelas .kadKelas:nth-child(5){animation-delay:.2s}
+.gridKelas .kadKelas:nth-child(6){animation-delay:.25s}.gridKelas .kadKelas:nth-child(7){animation-delay:.3s}
+.tenun{animation:tenunGerak 7s linear infinite}
+.masaKini .jam{animation:denyutEmas 3s ease infinite}
+.pil.ban{animation:kelip 1s ease infinite}
+.pil.juara{animation:kelipEmas 1.6s ease infinite}
+.badge{animation:terapung 2.6s ease infinite}
+.kadKelas{transition:transform .25s,box-shadow .25s}
+.kadKelas:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(11,61,46,.2)}
+button.utamaB{transition:transform .15s,background .2s}
+button.utamaB:hover{transform:translateY(-2px)}
+.barIsi{transform-origin:left center;animation:tumbuh .8s ease backwards}
+.donutAnim{animation:pusing .8s ease}
+.kadKelas.risiko .markahBesar{animation:kelip 1.2s ease infinite;color:var(--risiko)}
+
+/* --- PENGESAHAN --- */
+.sahBtn{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:800;border:1.5px solid var(--garis);color:var(--ink-2);background:none;cursor:default;white-space:nowrap}
+.sahBtn.aktifSah{background:var(--terbaik);border-color:var(--terbaik);color:#3D2E00}
+.sahBtn.bolehKlik{cursor:pointer}
+.sahBtn.bolehKlik:hover{border-color:var(--emas)}
+.lencanaPeranan{background:var(--emas);color:#3D2E00;border-radius:99px;padding:3px 12px;font-size:.72rem;font-weight:800;letter-spacing:.5px;animation:kelipEmas 2s ease infinite}
+
+/* Jalur pucuk rebung (motif songket) */
+.tenun{height:14px;background:
+  linear-gradient(135deg,var(--emas) 25%,transparent 25%) 0 0/14px 14px,
+  linear-gradient(225deg,var(--emas) 25%,transparent 25%) 0 0/14px 14px,
+  var(--hijau)}
+[data-theme="gelap"] .tenun{background:
+  linear-gradient(135deg,var(--emas) 25%,transparent 25%) 0 0/14px 14px,
+  linear-gradient(225deg,var(--emas) 25%,transparent 25%) 0 0/14px 14px,#06241B}
+
+/* ============ LOG MASUK ============ */
+#skrinLogin{position:fixed;inset:0;background:var(--paper);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#skrinLogin .kad{background:var(--panel);border:1px solid var(--garis);border-radius:var(--r);box-shadow:var(--bayang);padding:36px 30px;max-width:420px;width:100%}
+#skrinLogin h1{font-family:var(--serif);font-size:1.9rem;color:var(--hijau);letter-spacing:.5px}
+#skrinLogin .moto{color:var(--emas-2);font-family:var(--serif);font-style:italic;margin:6px 0 22px}
+#skrinLogin input{width:100%;padding:13px 14px;border:1.5px solid var(--garis);border-radius:10px;font-size:1rem;background:var(--paper);color:var(--ink);text-align:center;letter-spacing:2px}
+#skrinLogin input:focus{outline:2px solid var(--daun);outline-offset:1px}
+#skrinLogin button{margin-top:14px;width:100%}
+#loginRalat{color:var(--risiko);font-size:.85rem;min-height:1.2em;margin-top:8px}
+.jalurLogin{width:120px;height:10px;margin:0 auto 18px}
+
+/* ============ KEPALA ============ */
+header.utama{background:var(--hijau);color:#F6F1E3;padding:20px 0 16px}
+[data-theme="gelap"] header.utama{background:#06241B}
+.bekas{max-width:1150px;margin:0 auto;padding:0 18px}
+.barisKepala{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.jenama h1{font-family:var(--serif);font-size:1.55rem;letter-spacing:.4px;color:#F6F1E3}
+.jenama .kecil{font-size:.8rem;color:#CBB878;letter-spacing:1.6px;text-transform:uppercase}
+.masaKini{text-align:right;font-family:var(--mono)}
+.masaKini .jam{font-size:1.35rem;color:var(--emas);font-weight:600}
+.masaKini .tarikh{font-size:.8rem;color:#DDE8DF}
+.butangIkon{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#F6F1E3;border-radius:9px;padding:8px 12px;cursor:pointer;font-size:.85rem}
+.butangIkon:hover{background:rgba(255,255,255,.2)}
+.aksiKepala{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ============ NAV ============ */
+nav.tab{background:var(--panel);border-bottom:1px solid var(--garis);position:sticky;top:0;z-index:40}
+nav.tab .bekas{display:flex;gap:2px;overflow-x:auto}
+nav.tab button{background:none;border:none;border-bottom:3px solid transparent;padding:13px 16px;font-size:.92rem;color:var(--ink-2);cursor:pointer;white-space:nowrap;font-weight:600}
+nav.tab button.aktif{color:var(--daun);border-bottom-color:var(--emas)}
+nav.tab button:hover{color:var(--daun)}
+
+main{max-width:1150px;margin:0 auto;padding:26px 18px 60px}
+section.panel{display:none}
+section.panel.aktif{display:block;animation:muncul .25s ease}
+@keyframes muncul{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ============ PIAGAM ============ */
+.piagam{background:var(--panel);border:1px solid var(--garis);border-radius:var(--r);box-shadow:var(--bayang);overflow:hidden;margin-bottom:24px}
+.piagam .isi{padding:24px 26px}
+.piagam h2{font-family:var(--serif);font-size:1.5rem;color:var(--hijau);margin-bottom:8px}
+.piagam p{color:var(--ink-2);max-width:70ch}
+.piagam strong{color:var(--risiko)}
+.piagam .amaran{margin-top:10px;font-size:.9rem;background:color-mix(in srgb,var(--risiko) 8%,var(--panel));border-left:4px solid var(--risiko);padding:10px 14px;border-radius:0 8px 8px 0}
+.piagam .bonus{margin-top:8px;font-size:.9rem;background:color-mix(in srgb,var(--terbaik) 10%,var(--panel));border-left:4px solid var(--emas);padding:10px 14px;border-radius:0 8px 8px 0}
+
+/* ============ KOMPONEN AM ============ */
+.kad{background:var(--panel);border:1px solid var(--garis);border-radius:var(--r);box-shadow:var(--bayang);padding:20px 22px;margin-bottom:22px}
+h3.tajuk{font-family:var(--serif);font-size:1.25rem;color:var(--hijau);margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h3.tajuk::before{content:"";width:10px;height:10px;background:var(--emas);transform:rotate(45deg);flex:0 0 auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+label{display:block;font-size:.8rem;font-weight:700;color:var(--ink-2);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--garis);border-radius:9px;font-size:.95rem;font-family:var(--sans);background:var(--paper);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--daun);outline-offset:1px}
+button.utamaB{background:var(--daun);color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:.95rem;font-weight:700;cursor:pointer}
+button.utamaB:hover{background:var(--hijau)}
+[data-theme="gelap"] button.utamaB:hover{background:#0F5B3F}
+button.kecilB{background:none;border:1px solid var(--garis);border-radius:8px;padding:5px 10px;font-size:.8rem;cursor:pointer;color:var(--ink-2)}
+button.kecilB:hover{border-color:var(--daun);color:var(--daun)}
+button.bahayaB{border-color:color-mix(in srgb,var(--risiko) 40%,var(--garis));color:var(--risiko)}
+button.bahayaB:hover{border-color:var(--risiko);background:color-mix(in srgb,var(--risiko) 8%,transparent);color:var(--risiko)}
+button.bahayaB.sedia{background:var(--risiko)!important;color:#fff!important;border-color:var(--risiko)!important;animation:degup .5s ease infinite alternate}
+@keyframes degup{from{opacity:1}to{opacity:.75}}
+.barisAksi{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-2);border-bottom:2px solid var(--garis);padding:8px 10px;text-align:left}
+td{padding:9px 10px;border-bottom:1px solid var(--garis);vertical-align:top}
+tr:hover td{background:color-mix(in srgb,var(--daun) 5%,transparent)}
+.gulung{overflow-x:auto}
+
+.pil{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.74rem;font-weight:700;color:#fff;white-space:nowrap}
+.pil.risiko{background:var(--risiko)} .pil.sederhana{background:var(--sederhana)}
+.pil.ringan{background:var(--ringan)} .pil.baik{background:var(--baik)}
+.pil.terbaik{background:var(--terbaik);color:#3D2E00} .pil.ban{background:#7B241C}
+.pil.bonus{background:var(--terbaik);color:#3D2E00}
+.pil.rangka{background:none;border:1.5px solid var(--garis);color:var(--ink-2)}
+
+.kadKelas{border:1px solid var(--garis);border-radius:12px;padding:14px 16px;background:var(--panel);border-top:5px solid var(--garis)}
+.kadKelas.terbaik{border-top-color:var(--terbaik)} .kadKelas.baik{border-top-color:var(--baik)}
+.kadKelas.sederhana{border-top-color:var(--sederhana)} .kadKelas.risiko{border-top-color:var(--risiko)}
+.kadKelas h4{font-family:var(--serif);font-size:1.05rem;color:var(--hijau)}
+.kadKelas .markahBesar{font-family:var(--mono);font-size:1.7rem;font-weight:700}
+.kadKelas .nota{font-size:.78rem;color:var(--ink-2)}
+.gridKelas{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+
+.stat{background:var(--panel);border:1px solid var(--garis);border-radius:12px;padding:16px}
+.stat .angka{font-family:var(--mono);font-size:1.8rem;font-weight:700;color:var(--daun)}
+.stat .lab{font-size:.78rem;color:var(--ink-2);text-transform:uppercase;letter-spacing:.7px}
+
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--ink-2);margin:8px 0 4px}
+.legenda span{display:flex;align-items:center;gap:6px}
+.titik{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+svg text{font-family:var(--sans)}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--terbaik);color:#3D2E00;font-weight:800;font-size:.8rem;margin-right:3px}
+.kosong{text-align:center;color:var(--ink-2);padding:26px 10px;font-size:.9rem}
+.notis{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--hijau);color:#F6F1E3;padding:11px 20px;border-radius:99px;font-size:.9rem;box-shadow:var(--bayang);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90}
+[data-theme="gelap"] .notis{background:var(--daun)}
+.notis.papar{opacity:1}
+footer{border-top:1px solid var(--garis);padding:22px 18px 30px;text-align:center;color:var(--ink-2);font-size:.85rem}
+footer .nama{font-family:var(--serif);color:var(--hijau);font-size:.95rem}
+
+/* ============ CETAK ============ */
+.cetakSahaja{display:none}
+@media print{
+  nav.tab,.aksiKepala,.barisAksi,button,form,.tiadaCetak,#skrinLogin,.notis{display:none!important}
+  body{background:#fff;color:#000}
+  .kad,.piagam,.kadKelas,.stat{box-shadow:none;border:1px solid #999;break-inside:avoid}
+  section.panel{display:block!important;page-break-after:always}
+  header.utama{background:#fff!important;color:#000;border-bottom:3px solid #000}
+  .jenama h1,.jenama .kecil,.masaKini .jam,.masaKini .tarikh{color:#000!important}
+  .cetakSahaja{display:block;font-size:.8rem;margin-top:6px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOG MASUK ============ -->
+<div id="skrinLogin">
+  <div class="kad">
+    <div class="tenun jalurLogin"></div>
+    <h1>Kelas Santun</h1>
+    <div class="moto">“Berbudi bahasa amalan kita” · SMKDUMA</div>
+    <input type="password" id="katalaluan" placeholder="Kata laluan" autocomplete="current-password" onkeydown="if(event.key==='Enter')logMasuk()">
+    <div id="loginRalat" role="alert"></div>
+    <button class="utamaB" onclick="logMasuk()">Log Masuk</button>
+    <p style="margin-top:16px;font-size:.75rem;color:var(--ink-2)">Akses guru sahaja · SMK Dato' Undang Musa Al-Haj, Jelebu</p>
+  </div>
+</div>
+
+<div class="tenun"></div>
+<header class="utama">
+  <div class="bekas barisKepala">
+    <div class="jenama">
+      <div class="kecil">SMK Dato' Undang Musa Al-Haj</div>
+      <h1>Kelas Santun <span class="lencanaPeranan" id="lencanaPeranan" style="display:none;vertical-align:middle">🛡️ MOD PENGESAHAN</span></h1>
+    </div>
+    <div class="masaKini">
+      <div class="jam" id="jamKini">--:--:--</div>
+      <div class="tarikh" id="tarikhKini">—</div>
+    </div>
+    <div class="aksiKepala">
+      <button class="butangIkon" id="btnTema" onclick="tukarTema()" title="Mod gelap / siang">🌙 Gelap</button>
+      <button class="butangIkon" onclick="window.print()" title="Cetak laporan">🖨️ Cetak</button>
+      <button class="butangIkon" onclick="logKeluar()" title="Log keluar">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tab tiadaCetak">
+  <div class="bekas">
+    <button data-tab="pemuka" class="aktif" onclick="bukaTab('pemuka')">Papan Pemuka</button>
+    <button data-tab="rekod" onclick="bukaTab('rekod')">Rekod Kesalahan</button>
+    <button data-tab="analisis" onclick="bukaTab('analisis')">Analisis &amp; Graf</button>
+    <button data-tab="pemenang" onclick="bukaTab('pemenang')">Pemenang Mingguan</button>
+    <button data-tab="kelas" onclick="bukaTab('kelas')">Urus Kelas</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ PAPAN PEMUKA ============ -->
+<section class="panel aktif" id="tab-pemuka">
+  <div class="piagam">
+    <div class="tenun"></div>
+    <div class="isi">
+      <h2>Piagam Santun SMKDUMA</h2>
+      <p>Pelajar <strong>dilarang mencarut</strong> di kawasan sekolah dan wajib berkata sopan dengan guru serta warga sekolah. Setiap kelas bermula dengan <b>100 markah</b> setiap minggu, dan markah terkumpul dinilai untuk <b>ganjaran bulanan</b>.</p>
+      <div class="amaran">⚠️ Sekiranya <b>seorang sahaja</b> pelajar mencarut atau berkasar / tidak sopan dengan guru, <b>seluruh kelas akan di-BAN</b> bagi minggu tersebut, dan nama pelajar / kelas akan disebut dalam group <b>Adu Duma</b>.</div>
+      <div class="bonus">🤝 Markah seri? <b>Bonus memberi salam (+5 markah)</b> menjadi penentu kedudukan.</div>
+    </div>
+  </div>
+
+  <div class="grid3" id="statRingkas"></div>
+
+  <div class="kad" style="margin-top:22px">
+    <h3 class="tajuk">Prestasi Kelas Minggu Ini
+      <select id="pilihMinggu" style="width:auto;margin-left:auto;font-size:.85rem" onchange="lukisSemua()"></select>
+    </h3>
+    <div class="legenda">
+      <span><i class="titik" style="background:var(--terbaik)"></i>Terbaik (≥100)</span>
+      <span><i class="titik" style="background:var(--baik)"></i>Baik (80–99)</span>
+      <span><i class="titik" style="background:var(--sederhana)"></i>Sederhana (60–79)</span>
+      <span><i class="titik" style="background:var(--risiko)"></i>Risiko (&lt;60 / BAN)</span>
+    </div>
+    <div class="gridKelas" id="gridKelasMinggu"></div>
+  </div>
+</section>
+
+<!-- ============ REKOD ============ -->
+<section class="panel" id="tab-rekod">
+  <div class="grid2">
+    <div class="kad">
+      <h3 class="tajuk" id="tajukBorang">Rekod Baharu</h3>
+      <form id="borangRekod" onsubmit="simpanRekod(event)">
+        <input type="hidden" id="r_id">
+        <label for="r_nama">Nama pendek pelajar</label>
+        <input id="r_nama" required placeholder="cth: Aiman">
+        <div class="grid2" style="gap:12px">
+          <div>
+            <label for="r_jantina">Jantina</label>
+            <select id="r_jantina" required>
+              <option value="L">L — Lelaki</option>
+              <option value="P">P — Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label for="r_kelas">Kelas</label>
+            <select id="r_kelas" required></select>
+          </div>
+        </div>
+        <label for="r_kesalahan">Kesalahan / Bonus</label>
+        <select id="r_kesalahan" required></select>
+        <label for="r_catatan">Catatan</label>
+        <textarea id="r_catatan" rows="2" placeholder="cth: Mencarut di kantin waktu rehat"></textarea>
+        <label for="r_guru">Nama pendek guru yang merekod</label>
+        <input id="r_guru" required placeholder="cth: Cg Rabbani">
+        <div class="barisAksi">
+          <button type="submit" class="utamaB" id="btnSimpan">Simpan Rekod</button>
+          <button type="button" class="kecilB" id="btnBatal" style="display:none" onclick="batalEdit()">Batal Edit</button>
+        </div>
+      </form>
+    </div>
+    <div class="kad">
+      <h3 class="tajuk">Skala Kesalahan &amp; Kod Warna</h3>
+      <div class="gulung"><table id="jadualSkala"></table></div>
+    </div>
+  </div>
+
+  <div class="kad">
+    <h3 class="tajuk">Senarai Rekod
+      <select id="susunRekod" style="width:auto;margin-left:auto;font-size:.85rem" onchange="lukisJadualRekod()">
+        <option value="masaBaru">Susun: Masa &amp; tarikh (terkini dahulu)</option>
+        <option value="masaLama">Susun: Masa &amp; tarikh (terawal dahulu)</option>
+        <option value="nama">Susun: Abjad nama pelajar</option>
+        <option value="kelas">Susun: Kelas</option>
+        <option value="tahap">Susun: Kod warna kesalahan (berat dahulu)</option>
+        <option value="guru">Susun: Skor guru (paling aktif dahulu)</option>
+      </select>
+    </h3>
+    <div class="gulung">
+      <table>
+        <thead><tr><th>Tarikh &amp; Masa</th><th>Pelajar</th><th>J</th><th>Kelas</th><th>Kesalahan</th><th>Mata</th><th>Catatan</th><th>Guru</th><th>Sah</th><th class="tiadaCetak">Tindakan</th></tr></thead>
+        <tbody id="isiRekod"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANALISIS ============ -->
+<section class="panel" id="tab-analisis">
+  <div class="kad">
+    <h3 class="tajuk">Markah Mingguan Setiap Kelas</h3>
+    <div id="grafMarkah"></div>
+  </div>
+  <div class="grid2">
+    <div class="kad">
+      <h3 class="tajuk">Pecahan Jenis Kesalahan</h3>
+      <div id="grafKesalahan"></div>
+    </div>
+    <div class="kad">
+      <h3 class="tajuk">Skor Guru Perekod</h3>
+      <p style="font-size:.82rem;color:var(--ink-2);margin-bottom:10px">Setiap rekod = 1 markah guru. Guru paling rajin merekod diiktiraf.</p>
+      <div id="grafGuru"></div>
+    </div>
+  </div>
+  <div class="kad">
+    <h3 class="tajuk">Kedudukan Mengikut Tingkatan (Minggu Dipilih)</h3>
+    <div class="gridKelas" id="kedudukanTingkatan" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"></div>
+  </div>
+</section>
+
+<!-- ============ PEMENANG ============ -->
+<section class="panel" id="tab-pemenang">
+  <div class="kad tiadaCetak">
+    <h3 class="tajuk">Tutup Minggu &amp; Isytihar Pemenang</h3>
+    <p style="font-size:.88rem;color:var(--ink-2)">Sistem mengira markah tertinggi minggu dipilih (di Papan Pemuka). Jika seri, kelas dengan <b>bonus salam</b> terbanyak menang. Setiap kemenangan = 1 lencana (🏅) dikumpul sehingga hujung tahun. Tick pengesahan <b>KGD</b> &amp; <b>GPK HEM</b> adalah pilihan (bukan kewajipan) dan hanya boleh ditanda selepas log masuk dengan kata laluan admin.</p>
+    <div class="barisAksi">
+      <input id="p_guru" placeholder="Nama pendek guru pengesah" style="max-width:260px">
+      <button class="utamaB" onclick="tutupMinggu()">🏅 Isytihar Pemenang Minggu Ini</button>
+    </div>
+    <div id="pratontonPemenang" style="margin-top:10px;font-size:.9rem"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="kad">
+      <h3 class="tajuk">Senarai Pemenang Mingguan</h3>
+      <div class="gulung">
+        <table>
+          <thead><tr><th>Minggu</th><th>Kelas</th><th>Markah</th><th>Salam</th><th>Guru</th><th>Sah</th><th class="tiadaCetak"></th></tr></thead>
+          <tbody id="isiPemenang"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="kad">
+      <h3 class="tajuk">Carta Lencana Hujung Tahun</h3>
+      <p style="font-size:.82rem;color:var(--ink-2);margin-bottom:10px">Kelas paling banyak lencana diisytihar <b>Juara Kelas Santun</b> hujung tahun.</p>
+      <div class="gulung">
+        <table>
+          <thead><tr><th>#</th><th>Kelas</th><th>Lencana</th></tr></thead>
+          <tbody id="isiLencana"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KELAS ============ -->
+<section class="panel" id="tab-kelas">
+  <div class="grid2">
+    <div class="kad">
+      <h3 class="tajuk" id="tajukKelas">Tambah Kelas</h3>
+      <form onsubmit="simpanKelas(event)">
+        <input type="hidden" id="k_id">
+        <label for="k_ting">Tingkatan / Aliran</label>
+        <input id="k_ting" list="senaraiTing" required placeholder="cth: 1, 6 Bawah, 6 Atas, PPKI">
+        <datalist id="senaraiTing">
+          <option value="1"></option><option value="2"></option><option value="3"></option>
+          <option value="4"></option><option value="5"></option>
+          <option value="6 Bawah"></option><option value="6 Atas"></option>
+          <option value="PPKI"></option><option value="Peralihan"></option>
+        </datalist>
+        <p style="font-size:.78rem;color:var(--ink-2);margin-top:4px">Pilih dari senarai atau taip sendiri — sistem menerima Tingkatan 6, PPKI, Peralihan dan lain-lain.</p>
+        <label for="k_nama">Nama kelas</label>
+        <input id="k_nama" required placeholder="cth: Efektif">
+        <div class="barisAksi">
+          <button class="utamaB" type="submit">Simpan Kelas</button>
+          <button type="button" class="kecilB" id="k_batal" style="display:none" onclick="batalKelas()">Batal Edit</button>
+        </div>
+      </form>
+    </div>
+    <div class="kad">
+      <h3 class="tajuk">Senarai Kelas</h3>
+      <div id="amaranPendua" class="tiadaCetak"></div>
+      <div class="gulung">
+        <table>
+          <thead><tr><th>Tingkatan</th><th>Kelas</th><th class="tiadaCetak">Tindakan</th></tr></thead>
+          <tbody id="isiKelas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="tenun"></div>
+<footer>
+  <div class="nama">Disediakan oleh Ketua Guru Disiplin SMKDUMA</div>
+  Cikgu Muhammad Rabbani B Tuah Marzuki · SMK Dato' Undang Musa Al-Haj, Jelebu, Negeri Sembilan
+  <div class="cetakSahaja">Dicetak pada: <span id="capCetak"></span></div>
+</footer>
+
+<div class="notis" id="notis" role="status"></div>
+
+<script>
+/* =========================================================
+   TETAPAN — tampal URL Web App Apps Script Cikgu di sini.
+   Biarkan kosong ("") untuk mod percubaan (data disimpan
+   dalam pelayar sahaja, tidak dikongsi antara guru).
+========================================================= */
+var API_URL = "https://script.google.com/macros/s/AKfycbyABUFI9-nMx5HL1QqQS8baRQE7dWj4QEfvHbQkbcwSY6wo0P6eP7UL9Ygg6R08j9c/exec";
+var KATA_LALUAN = "dumasantun0025";      /* guru biasa */
+var KATA_ADMIN  = "admindumasantun";     /* KGD & GPK HEM — boleh tick pengesahan */
+var PERANAN = "guru";
+var MARKAH_ASAS = 100;
+
+var KESALAHAN = [
+  {nama:"Mencarut",                              mata:-20, ban:true,  tahap:"berat"},
+  {nama:"Kasar / tidak sopan dengan guru",       mata:-20, ban:true,  tahap:"berat"},
+  {nama:"Bahasa kesat / menyakiti rakan",        mata:-10, ban:false, tahap:"sederhana"},
+  {nama:"Tidak menghormati warga sekolah",       mata:-10, ban:false, tahap:"sederhana"},
+  {nama:"Menjerit / bising melampau",            mata:-5,  ban:false, tahap:"ringan"},
+  {nama:"BONUS: Memberi salam",                  mata:5,   ban:false, tahap:"bonus"}
+];
+var URUTAN_TAHAP = {berat:0, sederhana:1, ringan:2, bonus:3};
+var WARNA_TAHAP  = {berat:"risiko", sederhana:"sederhana", ringan:"ringan", bonus:"bonus"};
+
+var st = {rekod:[], kelas:[], pemenang:[]};
+
+/* ---------- storan tempatan (mod percubaan / sandaran) ---------- */
+function bacaTempatan(){
+  try{ var d = localStorage.getItem("ks_data"); if(d) st = JSON.parse(d); }catch(e){}
+}
+function simpanTempatan(){
+  try{ localStorage.setItem("ks_data", JSON.stringify(st)); }catch(e){}
+}
+
+/* ---------- API ---------- */
+function muatData(){
+  if(!API_URL){ bacaTempatan(); if(!st.kelas.length) benihKelas(); lukisSemua(); return; }
+  papar("Memuat data…");
+  fetch(API_URL).then(function(r){return r.json();}).then(function(d){
+    if(d.ok){ st.rekod=d.rekod||[]; st.kelas=d.kelas||[]; st.pemenang=d.pemenang||[]; lukisSemua(); papar("Data dimuat ✓"); }
+    else papar("Ralat pelayan: "+d.error);
+  }).catch(function(){ papar("Tiada sambungan — memapar data tempatan"); bacaTempatan(); lukisSemua(); });
+}
+function hantar(action, data, selepas){
+  if(!API_URL){ simpanTempatan(); lukisSemua(); if(selepas) selepas(); return; }
+  fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:action,data:data})})
+  .then(function(r){return r.json();})
+  .then(function(d){ if(!d.ok) papar("Ralat: "+d.error); if(selepas) selepas(); })
+  .catch(function(){ papar("Gagal hantar ke Google Sheet — disimpan sementara di pelayar"); simpanTempatan(); if(selepas) selepas(); });
+}
+
+function benihKelas(){
+  var id=1, t123=["Arif","Bestari","Cemerlang","Dinamik"], t45=t123.concat(["Efektif"]);
+  [1,2,3].forEach(function(t){ t123.forEach(function(n){ st.kelas.push({id:"K"+(id++),tingkatan:t,nama:n}); }); });
+  [4,5].forEach(function(t){ t45.forEach(function(n){ st.kelas.push({id:"K"+(id++),tingkatan:t,nama:n}); }); });
+  simpanTempatan();
+}
+
+/* ---------- log masuk ---------- */
+function logMasuk(){
+  var v = document.getElementById("katalaluan").value.trim();
+  if(v === KATA_LALUAN || v === KATA_ADMIN){
+    PERANAN = (v === KATA_ADMIN) ? "admin" : "guru";
+    try{ sessionStorage.setItem("ks_auth","1"); sessionStorage.setItem("ks_peranan",PERANAN); }catch(e){}
+    document.getElementById("skrinLogin").style.display="none";
+    pasangPeranan();
+    muatData();
+  } else {
+    document.getElementById("loginRalat").textContent = "Kata laluan salah. Sila cuba lagi.";
+    document.getElementById("katalaluan").value = "";
+  }
+}
+function logKeluar(){
+  try{ sessionStorage.removeItem("ks_auth"); }catch(e){}
+  location.reload();
+}
+
+/* ---------- jam & tarikh langsung ---------- */
+var HARI=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"];
+var BULAN=["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+function kemasJam(){
+  var d=new Date();
+  function p(n){return String(n).padStart(2,"0");}
+  document.getElementById("jamKini").textContent = p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  document.getElementById("tarikhKini").textContent = HARI[d.getDay()]+", "+d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear();
+  document.getElementById("capCetak").textContent = d.toLocaleString("ms-MY");
+}
+setInterval(kemasJam,1000); kemasJam();
+
+function pasangPeranan(){
+  document.getElementById("lencanaPeranan").style.display = PERANAN==="admin" ? "inline-block" : "none";
+}
+
+/* ---------- tema ---------- */
+function tukarTema(){
+  var g = document.documentElement.getAttribute("data-theme")==="gelap";
+  pasangTema(g ? "siang":"gelap");
+}
+function pasangTema(t){
+  if(t==="gelap"){ document.documentElement.setAttribute("data-theme","gelap"); document.getElementById("btnTema").textContent="☀️ Siang"; }
+  else { document.documentElement.removeAttribute("data-theme"); document.getElementById("btnTema").textContent="🌙 Gelap"; }
+  try{ localStorage.setItem("ks_tema",t); }catch(e){}
+}
+
+/* ---------- tab ---------- */
+function bukaTab(id){
+  document.querySelectorAll("section.panel").forEach(function(s){s.classList.remove("aktif");});
+  document.querySelectorAll("nav.tab button").forEach(function(b){b.classList.toggle("aktif",b.dataset.tab===id);});
+  document.getElementById("tab-"+id).classList.add("aktif");
+}
+
+/* ---------- minggu ---------- */
+function isninBagi(d){
+  d = new Date(d); var h=(d.getDay()+6)%7; d.setDate(d.getDate()-h); d.setHours(0,0,0,0); return d;
+}
+function kunciMinggu(d){
+  var m = isninBagi(d);
+  function p(n){return String(n).padStart(2,"0");}
+  return m.getFullYear()+"-"+p(m.getMonth()+1)+"-"+p(m.getDate());
+}
+function labelMinggu(kunci){
+  var m = new Date(kunci+"T00:00:00"); var a = new Date(m); a.setDate(a.getDate()+6);
+  return m.getDate()+" "+BULAN[m.getMonth()].slice(0,3)+" – "+a.getDate()+" "+BULAN[a.getMonth()].slice(0,3)+" "+a.getFullYear();
+}
+function senaraiMinggu(){
+  var s = {}; s[kunciMinggu(new Date())] = true;
+  st.rekod.forEach(function(r){ s[kunciMinggu(new Date(r.timestamp))] = true; });
+  return Object.keys(s).sort().reverse();
+}
+function mingguDipilih(){
+  var v = document.getElementById("pilihMinggu").value;
+  return v || kunciMinggu(new Date());
+}
+
+/* ---------- kiraan markah ---------- */
+function kiraKelas(kunci){
+  var hasil = {};
+  st.kelas.forEach(function(k){
+    hasil[namaPenuh(k)] = {kelas:k, markah:MARKAH_ASAS, salam:0, ban:false, kes:0};
+  });
+  st.rekod.forEach(function(r){
+    if(kunciMinggu(new Date(r.timestamp)) !== kunci) return;
+    var h = hasil[r.kelas]; if(!h) return;
+    h.markah += Number(r.mata)||0;
+    if(String(r.ban)==="true" || r.ban===true) h.ban = true;
+    if(String(r.kesalahan).indexOf("salam")>-1 || String(r.kesalahan).indexOf("Salam")>-1) h.salam++;
+    if(Number(r.mata)<0) h.kes++;
+  });
+  Object.keys(hasil).forEach(function(n){
+    var h = hasil[n];
+    if(h.ban) h.markah = 0;
+    h.taraf = h.ban ? "risiko" : h.markah>=100 ? "terbaik" : h.markah>=80 ? "baik" : h.markah>=60 ? "sederhana" : "risiko";
+  });
+  return hasil;
+}
+function namaPenuh(k){
+  var t = String(k.tingkatan).trim();
+  return (/^\d/.test(t) ? "T"+t : t)+" "+k.nama;   /* T1 Arif, T6 Bawah Arif, PPKI Mawar */
+}
+function labelTing(t){ t = String(t).trim(); return /^\d/.test(t) ? "Tingkatan "+t : t; }
+function nilaiTing(t){ var m = String(t).trim().match(/^(\d+)/); return m ? Number(m[1]) : 99; }
+function bandingKelas(a,b){
+  return nilaiTing(a.tingkatan)-nilaiTing(b.tingkatan)
+      || String(a.tingkatan).localeCompare(String(b.tingkatan))
+      || String(a.nama).localeCompare(String(b.nama));
+}
+function letakKedudukan(senarai){
+  senarai.forEach(function(h,i){ h.kedudukan = i+1; });
+  return senarai;
+}
+function susunanKelasMenang(kunci){
+  var h = kiraKelas(kunci);
+  return letakKedudukan(Object.keys(h).map(function(n){ return Object.assign({nama:n}, h[n]); })
+    .sort(function(a,b){
+      if(b.markah!==a.markah) return b.markah-a.markah;
+      if(b.salam!==a.salam)  return b.salam-a.salam;   /* penentu seri: bonus salam */
+      return a.nama.localeCompare(b.nama);
+    }));
+}
+
+/* ---------- LUKIS SEMUA ---------- */
+function lukisSemua(){
+  lukisPilihMinggu();
+  lukisStat();
+  lukisGridKelas();
+  lukisPilihanBorang();
+  lukisSkala();
+  lukisJadualRekod();
+  lukisGraf();
+  lukisKedudukan();
+  lukisPemenang();
+  lukisKelasCRUD();
+  isiGuru();
+  naikkanNombor();
+}
+
+function lukisPilihMinggu(){
+  var sel = document.getElementById("pilihMinggu"), lama = sel.value;
+  sel.innerHTML = senaraiMinggu().map(function(k){
+    return '<option value="'+k+'">Minggu '+labelMinggu(k)+'</option>';
+  }).join("");
+  if(lama && Array.prototype.some.call(sel.options,function(o){return o.value===lama;})) sel.value = lama;
+}
+
+function lukisStat(){
+  var kunci = mingguDipilih(), h = kiraKelas(kunci);
+  var jumRekod = st.rekod.filter(function(r){return kunciMinggu(new Date(r.timestamp))===kunci;}).length;
+  var jumBan = Object.keys(h).filter(function(n){return h[n].ban;}).length;
+  var jumSalam = Object.keys(h).reduce(function(a,n){return a+h[n].salam;},0);
+  document.getElementById("statRingkas").innerHTML =
+    '<div class="stat"><div class="angka" data-kira="'+jumRekod+'">'+jumRekod+'</div><div class="lab">Rekod minggu ini</div></div>'+
+    '<div class="stat"><div class="angka" style="color:var(--risiko)" data-kira="'+jumBan+'">'+jumBan+'</div><div class="lab">Kelas di-BAN</div></div>'+
+    '<div class="stat"><div class="angka" style="color:var(--emas-2)" data-kira="'+jumSalam+'">'+jumSalam+'</div><div class="lab">Bonus salam direkod</div></div>';
+}
+
+function lukisGridKelas(){
+  var kunci = mingguDipilih();
+  var senarai = susunanKelasMenang(kunci);
+  document.getElementById("gridKelasMinggu").innerHTML = senarai.map(function(h,i){
+    return '<div class="kadKelas '+h.taraf+'">'+
+      '<h4>'+h.nama+'</h4>'+
+      '<div class="markahBesar" data-kira="'+h.markah+'">'+h.markah+'</div>'+
+      '<div><span class="pil '+(h.ban?"ban":h.taraf)+'">'+(h.ban?"BAN":h.taraf.toUpperCase())+'</span></div>'+
+      '<div class="nota">Ked. #'+h.kedudukan+' · '+h.kes+' kesalahan · '+h.salam+' salam</div>'+
+    '</div>';
+  }).join("");
+}
+
+/* ---------- borang rekod ---------- */
+function lukisPilihanBorang(){
+  var kelasSusun = st.kelas.slice().sort(bandingKelas);
+  document.getElementById("r_kelas").innerHTML = kelasSusun.map(function(k){
+    return '<option>'+namaPenuh(k)+'</option>';
+  }).join("");
+  document.getElementById("r_kesalahan").innerHTML = KESALAHAN.map(function(k){
+    var t = k.mata>0 ? "+"+k.mata : k.mata;
+    return '<option value="'+k.nama+'">'+k.nama+' ('+t+' markah'+(k.ban?", KELAS BAN":"")+')</option>';
+  }).join("");
+}
+function lukisSkala(){
+  document.getElementById("jadualSkala").innerHTML =
+    '<thead><tr><th>Kesalahan / Bonus</th><th>Mata</th><th>Tahap</th></tr></thead><tbody>'+
+    KESALAHAN.map(function(k){
+      return '<tr><td>'+k.nama+(k.ban?' <span class="pil ban">BAN KELAS</span>':'')+'</td>'+
+        '<td style="font-family:var(--mono)">'+(k.mata>0?"+":"")+k.mata+'</td>'+
+        '<td><span class="pil '+WARNA_TAHAP[k.tahap]+'">'+k.tahap+'</span></td></tr>';
+    }).join("")+'</tbody>';
+}
+
+function simpanRekod(e){
+  e.preventDefault();
+  var idSedia = document.getElementById("r_id").value;
+  var kes = KESALAHAN.filter(function(k){return k.nama===document.getElementById("r_kesalahan").value;})[0];
+  var rec = {
+    id: idSedia || "R"+Date.now(),
+    timestamp: idSedia ? (st.rekod.filter(function(r){return r.id===idSedia;})[0]||{}).timestamp || new Date().toISOString() : new Date().toISOString(),
+    namaPelajar: document.getElementById("r_nama").value.trim(),
+    jantina: document.getElementById("r_jantina").value,
+    kelas: document.getElementById("r_kelas").value,
+    kesalahan: kes.nama, mata: kes.mata, ban: kes.ban,
+    catatan: document.getElementById("r_catatan").value.trim(),
+    guru: document.getElementById("r_guru").value.trim()
+  };
+  ingatGuru(rec.guru);
+  if(idSedia){
+    st.rekod = st.rekod.map(function(r){return r.id===idSedia ? rec : r;});
+    hantar("editRekod", rec);
+    papar("Rekod dikemas kini ✓");
+  } else {
+    st.rekod.push(rec);
+    hantar("addRekod", rec);
+    papar(kes.ban ? "Rekod disimpan — kelas "+rec.kelas+" di-BAN minggu ini!" : "Rekod disimpan ✓");
+  }
+  batalEdit(); simpanTempatan(); lukisSemua();
+}
+function editRekod(id){
+  var r = st.rekod.filter(function(x){return x.id===id;})[0]; if(!r) return;
+  document.getElementById("r_id").value = r.id;
+  document.getElementById("r_nama").value = r.namaPelajar;
+  document.getElementById("r_jantina").value = r.jantina;
+  document.getElementById("r_kelas").value = r.kelas;
+  document.getElementById("r_kesalahan").value = r.kesalahan;
+  document.getElementById("r_catatan").value = r.catatan;
+  document.getElementById("r_guru").value = r.guru;
+  document.getElementById("tajukBorang").textContent = "Edit Rekod";
+  document.getElementById("btnSimpan").textContent = "Kemas Kini";
+  document.getElementById("btnBatal").style.display = "inline-block";
+  bukaTab("rekod"); window.scrollTo({top:0,behavior:"smooth"});
+}
+function batalEdit(){
+  document.getElementById("borangRekod").reset();
+  isiGuru();
+  document.getElementById("r_id").value = "";
+  document.getElementById("tajukBorang").textContent = "Rekod Baharu";
+  document.getElementById("btnSimpan").textContent = "Simpan Rekod";
+  document.getElementById("btnBatal").style.display = "none";
+}
+function padamRekod(id){
+  st.rekod = st.rekod.filter(function(r){return r.id!==id;});
+  hantar("delRekod",{id:id}); simpanTempatan(); lukisSemua(); papar("Rekod dipadam");
+}
+function salinAdu(id){
+  var r = st.rekod.filter(function(x){return x.id===id;})[0]; if(!r) return;
+  var d = new Date(r.timestamp);
+  var teks = "📢 *ADU DUMA — MAKLUMAN DISIPLIN*\n"+
+    "Pelajar: "+r.namaPelajar+" ("+r.jantina+")\n"+
+    "Kelas: "+r.kelas+"\n"+
+    "Kesalahan: "+r.kesalahan+"\n"+
+    (r.catatan ? "Catatan: "+r.catatan+"\n" : "")+
+    "Tarikh: "+d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear()+"\n"+
+    "Direkod oleh: "+r.guru+"\n— Unit Disiplin SMKDUMA";
+  (navigator.clipboard ? navigator.clipboard.writeText(teks) : Promise.reject())
+    .then(function(){papar("Teks Adu Duma disalin — tampal dalam WhatsApp");})
+    .catch(function(){prompt("Salin teks ini:",teks);});
+}
+
+function skorGuruPeta(){
+  var g = {};
+  st.rekod.forEach(function(r){ var n=(r.guru||"").trim(); if(!n) return; g[n]=(g[n]||0)+1; });
+  return g;
+}
+function tahapRekod(r){
+  var k = KESALAHAN.filter(function(x){return x.nama===r.kesalahan;})[0];
+  return k ? k.tahap : "sederhana";
+}
+function lukisJadualRekod(){
+  var mod = document.getElementById("susunRekod").value;
+  var g = skorGuruPeta();
+  var data = st.rekod.slice();
+  if(mod==="masaBaru") data.sort(function(a,b){return new Date(b.timestamp)-new Date(a.timestamp);});
+  if(mod==="masaLama") data.sort(function(a,b){return new Date(a.timestamp)-new Date(b.timestamp);});
+  if(mod==="nama")     data.sort(function(a,b){return String(a.namaPelajar).localeCompare(b.namaPelajar);});
+  if(mod==="kelas")    data.sort(function(a,b){return String(a.kelas).localeCompare(b.kelas)||new Date(b.timestamp)-new Date(a.timestamp);});
+  if(mod==="tahap")    data.sort(function(a,b){return URUTAN_TAHAP[tahapRekod(a)]-URUTAN_TAHAP[tahapRekod(b)];});
+  if(mod==="guru")     data.sort(function(a,b){return (g[b.guru]||0)-(g[a.guru]||0)||String(a.guru).localeCompare(b.guru);});
+  var tb = document.getElementById("isiRekod");
+  if(!data.length){ tb.innerHTML = '<tr><td colspan="10" class="kosong">Tiada rekod lagi. Mulakan dengan borang di atas.</td></tr>'; return; }
+  function p(n){return String(n).padStart(2,"0");}
+  tb.innerHTML = data.map(function(r){
+    var d = new Date(r.timestamp), t = tahapRekod(r);
+    return '<tr>'+
+      '<td style="font-family:var(--mono);font-size:.82rem">'+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+'<br>'+p(d.getHours())+':'+p(d.getMinutes())+'</td>'+
+      '<td><b>'+r.namaPelajar+'</b></td><td>'+r.jantina+'</td><td>'+r.kelas+'</td>'+
+      '<td><span class="pil '+WARNA_TAHAP[t]+'">'+r.kesalahan+'</span></td>'+
+      '<td style="font-family:var(--mono)">'+(r.mata>0?"+":"")+r.mata+'</td>'+
+      '<td style="font-size:.83rem;color:var(--ink-2)">'+(r.catatan||"—")+'</td>'+
+      '<td>'+r.guru+' <span class="pil rangka">'+(g[r.guru]||0)+' skor</span></td>'+
+      '<td style="white-space:nowrap">'+sahHTML('rekod',r)+'</td>'+
+      '<td class="tiadaCetak" style="white-space:nowrap">'+
+        '<button class="kecilB" onclick="salinAdu(\''+r.id+'\')" title="Salin untuk group Adu Duma">📢</button> '+
+        '<button class="kecilB" onclick="editRekod(\''+r.id+'\')">Edit</button> '+
+        '<button class="kecilB bahayaB" onclick="hapusDua(this,\'padamRekod\',\''+r.id+'\')">Hapus</button></td>'+
+    '</tr>';
+  }).join("");
+}
+
+/* ---------- graf SVG (tanpa CDN) ---------- */
+function warnaTaraf(t){
+  return t==="terbaik" ? "var(--terbaik)" : t==="baik" ? "var(--baik)" : t==="sederhana" ? "var(--sederhana)" : "var(--risiko)";
+}
+function grafBar(el, item, maks){
+  /* item: [{label, nilai, warna, nota}] — bar mendatar */
+  if(!item.length){ el.innerHTML = '<div class="kosong">Tiada data untuk dipaparkan.</div>'; return; }
+  maks = maks || Math.max.apply(null, item.map(function(i){return i.nilai;}).concat([1]));
+  var tinggiBar = 30, jur = 6, lebar = 640, labelW = 150;
+  var tinggi = item.length*(tinggiBar+jur)+10;
+  var s = '<svg viewBox="0 0 '+lebar+' '+tinggi+'" style="width:100%;height:auto" role="img">';
+  item.forEach(function(i,idx){
+    var y = idx*(tinggiBar+jur)+5;
+    var w = Math.max(2,(i.nilai/maks)*(lebar-labelW-70));
+    s += '<text x="'+(labelW-8)+'" y="'+(y+tinggiBar/2+4)+'" text-anchor="end" font-size="12" fill="var(--ink)">'+i.label+'</text>';
+    s += '<rect x="'+labelW+'" y="'+y+'" width="'+(lebar-labelW-70)+'" height="'+tinggiBar+'" rx="6" fill="var(--garis)" opacity=".45"/>';
+    s += '<rect class="barIsi" style="animation-delay:'+(idx*0.06)+'s" x="'+labelW+'" y="'+y+'" width="'+w+'" height="'+tinggiBar+'" rx="6" fill="'+i.warna+'"/>';
+    s += '<text x="'+(labelW+w+8)+'" y="'+(y+tinggiBar/2+4)+'" font-size="12" font-weight="700" fill="var(--ink)" font-family="var(--mono)">'+i.nilai+(i.nota?(' '+i.nota):'')+'</text>';
+  });
+  el.innerHTML = s+'</svg>';
+}
+function grafDonut(el, item){
+  var jum = item.reduce(function(a,i){return a+i.nilai;},0);
+  if(!jum){ el.innerHTML = '<div class="kosong">Tiada kesalahan direkodkan.</div>'; return; }
+  var cx=90, cy=90, r=62, s='<svg viewBox="0 0 380 180" style="width:100%;height:auto" role="img"><g class="donutAnim" style="transform-origin:90px 90px">', sudut=-Math.PI/2;
+  item.forEach(function(i){
+    if(!i.nilai) return;
+    var pecah = i.nilai/jum, akhir = sudut + pecah*2*Math.PI;
+    var x1=cx+r*Math.cos(sudut), y1=cy+r*Math.sin(sudut);
+    var x2=cx+r*Math.cos(akhir), y2=cy+r*Math.sin(akhir);
+    var besar = pecah>.5?1:0;
+    if(pecah>=0.999){ s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+i.warna+'"/>'; }
+    else s += '<path d="M'+cx+' '+cy+' L'+x1+' '+y1+' A'+r+' '+r+' 0 '+besar+' 1 '+x2+' '+y2+' Z" fill="'+i.warna+'"/>';
+    sudut = akhir;
+  });
+  s += '</g><circle cx="'+cx+'" cy="'+cy+'" r="34" fill="var(--panel)"/>';
+  s += '<text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">'+jum+'</text>';
+  var ly=30;
+  item.forEach(function(i){
+    s += '<rect x="195" y="'+(ly-10)+'" width="12" height="12" rx="3" fill="'+i.warna+'"/>';
+    s += '<text x="214" y="'+ly+'" font-size="11.5" fill="var(--ink)">'+i.label+' — '+i.nilai+'</text>';
+    ly += 22;
+  });
+  el.innerHTML = s+'</svg>';
+}
+
+function lukisGraf(){
+  var kunci = mingguDipilih();
+  var senarai = susunanKelasMenang(kunci);
+  grafBar(document.getElementById("grafMarkah"),
+    senarai.map(function(h){ return {label:h.nama, nilai:h.markah, warna:warnaTaraf(h.taraf), nota:h.ban?"(BAN)":""}; }),
+    Math.max(110, Math.max.apply(null, senarai.map(function(h){return h.markah;}).concat([1]))));
+
+  var kira = {};
+  KESALAHAN.forEach(function(k){ if(k.mata<0) kira[k.nama]=0; });
+  st.rekod.forEach(function(r){ if(kira[r.kesalahan]!==undefined) kira[r.kesalahan]++; });
+  var palet = {berat:"var(--risiko)", sederhana:"var(--sederhana)", ringan:"var(--ringan)"};
+  grafDonut(document.getElementById("grafKesalahan"),
+    KESALAHAN.filter(function(k){return k.mata<0;}).map(function(k){
+      return {label:k.nama, nilai:kira[k.nama], warna:palet[k.tahap]};
+    }));
+
+  var g = skorGuruPeta();
+  var senaraiG = Object.keys(g).map(function(n){return {label:n, nilai:g[n], warna:"var(--daun)"};})
+    .sort(function(a,b){return b.nilai-a.nilai;}).slice(0,12);
+  grafBar(document.getElementById("grafGuru"), senaraiG);
+}
+
+function lukisKedudukan(){
+  var kunci = mingguDipilih(), senarai = susunanKelasMenang(kunci);
+  var ikutT = {};
+  senarai.forEach(function(h){ var t=labelTing(h.kelas.tingkatan); (ikutT[t]=ikutT[t]||[]).push(h); });
+  var susunT = Object.keys(ikutT).sort(function(a,b){ return nilaiTing(a.replace("Tingkatan ",""))-nilaiTing(b.replace("Tingkatan ","")) || a.localeCompare(b); });
+  document.getElementById("kedudukanTingkatan").innerHTML = susunT.map(function(t){
+    var kumpulan = letakKedudukan(ikutT[t].slice());
+    return '<div class="kadKelas" style="border-top-color:var(--daun)"><h4>'+t+'</h4><table style="margin-top:8px">'+
+      '<tr><th style="width:44px;border-bottom:1px solid var(--garis)">Ked.</th><th style="border-bottom:1px solid var(--garis)">Kelas</th><th style="text-align:right;border-bottom:1px solid var(--garis)">Markah</th><th style="text-align:right;border-bottom:1px solid var(--garis)">Taraf</th></tr>'+
+      kumpulan.map(function(h){
+        return '<tr><td style="font-family:var(--mono);color:var(--ink-2)">#'+h.kedudukan+'</td>'+
+          '<td>'+h.kelas.nama+'</td>'+
+          '<td style="text-align:right;font-family:var(--mono);font-weight:700">'+h.markah+'</td>'+
+          '<td style="text-align:right"><span class="pil '+(h.ban?"ban":h.taraf)+'" style="font-size:.66rem">'+(h.ban?"BAN":h.taraf)+'</span></td></tr>';
+      }).join("")+'</table></div>';
+  }).join("");
+}
+
+/* ---------- pemenang ---------- */
+function tutupMinggu(){
+  var kunci = mingguDipilih();
+  var sudah = st.pemenang.some(function(p){return p.minggu===kunci;});
+  if(sudah && !confirm("Pemenang minggu ini sudah diisytiharkan. Isytihar sekali lagi?")) return;
+  var senarai = susunanKelasMenang(kunci);
+  if(!senarai.length){ papar("Tiada kelas dalam sistem"); return; }
+  var juara = senarai[0];
+  var seri = senarai.filter(function(h){return h.markah===juara.markah;});
+  var nota = seri.length>1 ? " (seri "+seri.length+" kelas — ditentukan bonus salam)" : "";
+  var guru = document.getElementById("p_guru").value.trim() || "—";
+  if(guru !== "—") ingatGuru(guru);
+  var rec = {id:"P"+Date.now(), minggu:kunci, label:labelMinggu(kunci), kelas:juara.nama,
+             markah:juara.markah, salam:juara.salam, tarikhTutup:new Date().toISOString(), guru:guru};
+  st.pemenang.push(rec);
+  hantar("addPemenang", rec); simpanTempatan(); lukisSemua();
+  document.getElementById("pratontonPemenang").innerHTML =
+    '🏅 <b>'+juara.nama+'</b> — '+juara.markah+' markah, '+juara.salam+' salam'+nota;
+  papar("Pemenang minggu diisytiharkan: "+juara.nama);
+}
+function padamPemenang(id){
+  st.pemenang = st.pemenang.filter(function(p){return p.id!==id;});
+  hantar("delPemenang",{id:id}); simpanTempatan(); lukisSemua();
+}
+function lukisPemenang(){
+  var tb = document.getElementById("isiPemenang");
+  var data = st.pemenang.slice().sort(function(a,b){return String(b.minggu).localeCompare(a.minggu);});
+  tb.innerHTML = data.length ? data.map(function(p){
+    return '<tr><td>'+(p.label||p.minggu)+'</td><td><b>'+p.kelas+'</b></td>'+
+      '<td style="font-family:var(--mono)">'+p.markah+'</td><td>'+p.salam+'</td><td>'+(p.guru||"—")+'</td>'+
+      '<td style="white-space:nowrap">'+sahHTML('pemenang',p)+'</td>'+
+      '<td class="tiadaCetak"><button class="kecilB bahayaB" onclick="hapusDua(this,\'padamPemenang\',\''+p.id+'\')">Hapus</button></td></tr>';
+  }).join("") : '<tr><td colspan="7" class="kosong">Belum ada pemenang diisytiharkan.</td></tr>';
+
+  var kira = {};
+  st.pemenang.forEach(function(p){ kira[p.kelas]=(kira[p.kelas]||0)+1; });
+  var senarai = Object.keys(kira).map(function(k){return {kelas:k, lencana:kira[k]};})
+    .sort(function(a,b){return b.lencana-a.lencana||a.kelas.localeCompare(b.kelas);});
+  document.getElementById("isiLencana").innerHTML = senarai.length ? senarai.map(function(s,i){
+    var b=""; for(var j=0;j<s.lencana;j++) b+='<span class="badge">🏅</span>';
+    return '<tr><td style="font-family:var(--mono)">'+(i+1)+'</td><td><b>'+s.kelas+'</b>'+
+      (i===0?' <span class="pil terbaik juara">JUARA SEMASA</span>':'')+'</td><td>'+b+' '+s.lencana+'</td></tr>';
+  }).join("") : '<tr><td colspan="3" class="kosong">Lencana akan dipaparkan selepas minggu pertama ditutup.</td></tr>';
+}
+
+/* ---------- CRUD kelas ---------- */
+function simpanKelas(e){
+  e.preventDefault();
+  var id = document.getElementById("k_id").value;
+  var rec = {id: id || "K"+Date.now(),
+             tingkatan: document.getElementById("k_ting").value.trim(),
+             nama: document.getElementById("k_nama").value.trim()};
+  if(id){
+    st.kelas = st.kelas.map(function(k){return k.id===id ? rec : k;});
+    hantar("editKelas", rec); papar("Kelas dikemas kini ✓");
+  } else {
+    var pendua = st.kelas.some(function(k){ return kunciKelasC(k)===kunciKelasC(rec); });
+    if(pendua){ papar("Kelas "+namaPenuh(rec)+" sudah wujud — tidak ditambah"); return; }
+    st.kelas.push(rec);
+    hantar("addKelas", rec); papar("Kelas ditambah ✓");
+  }
+  batalKelas(); simpanTempatan(); lukisSemua();
+}
+function editKelas(id){
+  var k = st.kelas.filter(function(x){return x.id===id;})[0]; if(!k) return;
+  document.getElementById("k_id").value = k.id;
+  document.getElementById("k_ting").value = k.tingkatan;
+  document.getElementById("k_nama").value = k.nama;
+  document.getElementById("tajukKelas").textContent = "Edit Kelas";
+  document.getElementById("k_batal").style.display = "inline-block";
+}
+function batalKelas(){
+  document.getElementById("k_id").value = "";
+  document.getElementById("k_nama").value = "";
+  document.getElementById("tajukKelas").textContent = "Tambah Kelas";
+  document.getElementById("k_batal").style.display = "none";
+}
+function padamKelas(id){
+  var idx = -1;
+  for(var i=0;i<st.kelas.length;i++){ if(st.kelas[i].id===id){ idx=i; break; } }
+  if(idx < 0) return;
+  st.kelas.splice(idx, 1);   /* buang SATU sahaja walaupun ID berganda */
+  hantar("delKelas",{id:id}); simpanTempatan(); lukisSemua(); papar("Kelas dihapuskan");
+}
+function kunciKelasC(k){ return (String(k.tingkatan).trim()+"|"+String(k.nama).trim()).toLowerCase(); }
+function kiraPendua(){
+  var nampak = {}, jum = 0;
+  st.kelas.forEach(function(k){ var c=kunciKelasC(k); if(nampak[c]) jum++; else nampak[c]=1; });
+  return jum;
+}
+function bersihkanPendua(){
+  var nampak = {}, baru = [];
+  st.kelas.forEach(function(k){ var c=kunciKelasC(k); if(!nampak[c]){ nampak[c]=1; baru.push(k); } });
+  var dibuang = st.kelas.length - baru.length;
+  st.kelas = baru;
+  simpanTempatan();
+  if(API_URL){ hantar("bersihKelas", {}, function(){ muatData(); }); } else { lukisSemua(); }
+  papar(dibuang + " kelas berganda dibuang ✓");
+}
+function lukisKelasCRUD(){
+  var pendua = kiraPendua();
+  document.getElementById("amaranPendua").innerHTML = pendua ?
+    '<div style="background:color-mix(in srgb,var(--risiko) 8%,var(--panel));border-left:4px solid var(--risiko);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:12px;font-size:.88rem">'+
+    '⚠️ <b>'+pendua+' kelas berganda dikesan.</b> '+
+    '<button class="kecilB" style="margin-left:8px" onclick="bersihkanPendua()">🧹 Buang Pendua Automatik</button></div>' : "";
+  var data = st.kelas.slice().sort(bandingKelas);
+  document.getElementById("isiKelas").innerHTML = data.length ? data.map(function(k){
+    return '<tr><td>'+labelTing(k.tingkatan)+'</td><td><b>'+k.nama+'</b></td>'+
+      '<td class="tiadaCetak"><button class="kecilB" onclick="editKelas(\''+k.id+'\')">Edit</button> '+
+      '<button class="kecilB bahayaB" onclick="hapusDua(this,\'padamKelas\',\''+k.id+'\')">Hapus</button></td></tr>';
+  }).join("") : '<tr><td colspan="3" class="kosong">Tiada kelas.</td></tr>';
+}
+
+/* ---------- pengesahan KGD & GPK HEM ---------- */
+function sahHTML(jenis, obj){
+  function satu(field, label){
+    var on = String(obj[field])==="1" || obj[field]===true;
+    var klik = PERANAN==="admin" ? ' bolehKlik" onclick="togolSah(\''+jenis+'\',\''+obj.id+'\',\''+field+'\')' : '"';
+    return '<span class="sahBtn'+(on?' aktifSah':'')+klik+'" title="'+(on?'Disahkan oleh ':'Belum disahkan oleh ')+label+'">'+label+(on?' ✓':'')+'</span>';
+  }
+  return satu('sahKGD','KGD')+' '+satu('sahHEM','HEM');
+}
+function togolSah(jenis, id, field){
+  if(PERANAN!=="admin"){ papar("Hanya KGD / GPK HEM boleh mengesahkan"); return; }
+  var senarai = jenis==="rekod" ? st.rekod : st.pemenang;
+  var obj = senarai.filter(function(x){return x.id===id;})[0]; if(!obj) return;
+  var on = String(obj[field])==="1" || obj[field]===true;
+  obj[field] = on ? "" : "1";
+  hantar(jenis==="rekod" ? "editRekod" : "editPemenang", obj);
+  simpanTempatan(); lukisSemua();
+  papar(obj[field] ? "Disahkan ✓ ("+(field==="sahKGD"?"KGD":"GPK HEM")+")" : "Pengesahan ditarik balik");
+}
+
+/* ---------- hapus klik 2 kali ---------- */
+function hapusDua(btn, fnNama, id){
+  if(btn.dataset.sedia === "1"){ window[fnNama](id); return; }
+  btn.dataset.sedia = "1";
+  btn.dataset.asal = btn.textContent;
+  btn.textContent = "Tekan lagi!";
+  btn.classList.add("sedia");
+  setTimeout(function(){
+    if(!btn.isConnected) return;
+    btn.dataset.sedia = "";
+    btn.textContent = btn.dataset.asal || "Hapus";
+    btn.classList.remove("sedia");
+  }, 2500);
+}
+
+/* ---------- auto-ingat nama guru ---------- */
+function ingatGuru(nama){
+  try{ localStorage.setItem("ks_guru", nama); }catch(e){}
+}
+function isiGuru(){
+  try{
+    var g = localStorage.getItem("ks_guru");
+    if(!g) return;
+    if(!document.getElementById("r_guru").value) document.getElementById("r_guru").value = g;
+    if(!document.getElementById("p_guru").value) document.getElementById("p_guru").value = g;
+  }catch(e){}
+}
+
+/* ---------- nombor naik mengira ---------- */
+function naikkanNombor(){
+  try{ if(matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+  document.querySelectorAll("[data-kira]").forEach(function(el){
+    var akhir = Number(el.dataset.kira)||0;
+    if(el.dataset.siap==="1" || akhir===0) return;
+    el.dataset.siap="1";
+    var mula = performance.now();
+    function langkah(t){
+      var p = Math.min((t-mula)/650,1);
+      p = 1-Math.pow(1-p,3); /* easing */
+      el.textContent = Math.round(akhir*p);
+      if(p<1) requestAnimationFrame(langkah);
+    }
+    requestAnimationFrame(langkah);
+  });
+}
+
+/* ---------- notis ---------- */
+var notisMasa;
+function papar(t){
+  var n = document.getElementById("notis");
+  n.textContent = t; n.classList.add("papar");
+  clearTimeout(notisMasa);
+  notisMasa = setTimeout(function(){n.classList.remove("papar");},2600);
+}
+
+/* ---------- mula ---------- */
+(function(){
+  try{ pasangTema(localStorage.getItem("ks_tema")==="gelap"?"gelap":"siang"); }catch(e){}
+  var auth=false; try{ auth = sessionStorage.getItem("ks_auth")==="1"; }catch(e){}
+  try{ PERANAN = sessionStorage.getItem("ks_peranan")==="admin" ? "admin" : "guru"; }catch(e){}
+  if(auth){ document.getElementById("skrinLogin").style.display="none"; pasangPeranan(); muatData(); }
+  else document.getElementById("katalaluan").focus();
+})();
+</script>
+</body>
+</html>
