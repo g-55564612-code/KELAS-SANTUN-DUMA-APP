@@ -60,6 +60,14 @@ button.utamaB:hover{transform:translateY(-2px)}
 .sahBtn.aktifSah{background:var(--terbaik);border-color:var(--terbaik);color:#3D2E00}
 .sahBtn.bolehKlik{cursor:pointer}
 .sahBtn.bolehKlik:hover{border-color:var(--emas)}
+details.folder{border:1px solid var(--garis);border-radius:12px;margin-bottom:10px;background:var(--paper);overflow:hidden}
+details.folder summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--hijau);list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;transition:background .2s}
+details.folder summary::-webkit-details-marker{display:none}
+details.folder summary:hover{background:color-mix(in srgb,var(--daun) 7%,transparent)}
+details.folder[open] summary{border-bottom:1px solid var(--garis);background:color-mix(in srgb,var(--daun) 9%,transparent)}
+details.folder .isiFolder{padding:10px 14px;animation:naikMuncul .3s ease}
+details.folder summary .ikonF{transition:transform .25s}
+details.folder[open] summary .ikonF{transform:rotate(-12deg) scale(1.15)}
 .lencanaPeranan{background:var(--emas);color:#3D2E00;border-radius:99px;padding:3px 12px;font-size:.72rem;font-weight:800;letter-spacing:.5px;animation:kelipEmas 2s ease infinite}
 
 /* Jalur pucuk rebung (motif songket) */
@@ -324,7 +332,7 @@ footer .nama{font-family:var(--serif);color:var(--hijau);font-size:.95rem}
   </div>
 
   <div class="kad">
-    <h3 class="tajuk">Senarai Rekod
+    <h3 class="tajuk">Senarai Rekod — Minggu Ini
       <select id="susunRekod" style="width:auto;margin-left:auto;font-size:.85rem" onchange="lukisJadualRekod()">
         <option value="masaBaru">Susun: Masa &amp; tarikh (terkini dahulu)</option>
         <option value="masaLama">Susun: Masa &amp; tarikh (terawal dahulu)</option>
@@ -340,6 +348,12 @@ footer .nama{font-family:var(--serif);color:var(--hijau);font-size:.95rem}
         <tbody id="isiRekod"></tbody>
       </table>
     </div>
+  </div>
+
+  <div class="kad">
+    <h3 class="tajuk">📁 Arkib Mingguan</h3>
+    <p style="font-size:.85rem;color:var(--ink-2);margin-bottom:12px">Selepas seminggu berlalu, rekod minggu itu <b>dihimpun secara automatik</b> ke dalam folder minggunya di sini. Klik folder untuk buka.</p>
+    <div id="isiArkib"></div>
   </div>
 </section>
 
@@ -420,7 +434,7 @@ footer .nama{font-family:var(--serif);color:var(--hijau);font-size:.95rem}
           <option value="6 Bawah"></option><option value="6 Atas"></option>
           <option value="PPKI"></option><option value="Peralihan"></option>
         </datalist>
-        <p style="font-size:.78rem;color:var(--ink-2);margin-top:4px">Pilih dari senarai atau taip sendiri — sistem menerima Tingkatan 6, PPKI, Peralihan dan lain-lain.</p>
+        <p style="font-size:.78rem;color:var(--ink-2);margin-top:4px">Pilih dari senarai atau taip sendiri — sistem menerima Tingkatan 6, PPKI, Peralihan dan lain-lain.<br>🔒 Semua guru boleh <b>tambah</b> kelas; <b>edit &amp; hapus</b> hanya untuk KGD / GPK HEM. Setiap perubahan direkod dalam log Google Sheet.</p>
         <label for="k_nama">Nama kelas</label>
         <input id="k_nama" required placeholder="cth: Efektif">
         <div class="barisAksi">
@@ -459,7 +473,7 @@ footer .nama{font-family:var(--serif);color:var(--hijau);font-size:.95rem}
    Biarkan kosong ("") untuk mod percubaan (data disimpan
    dalam pelayar sahaja, tidak dikongsi antara guru).
 ========================================================= */
-var API_URL = "";
+var API_URL = "https://script.google.com/macros/s/AKfycby2QcNSSoVq8fKd4h0tLfmYrqGxytxK3UFrFnppIPYj9zhPQVi3qXKVf9_W6HEjFXY/exec";
 var KATA_LALUAN = "dumasantun0025";      /* guru biasa */
 var KATA_ADMIN  = "admindumasantun";     /* KGD & GPK HEM — boleh tick pengesahan */
 var PERANAN = "guru";
@@ -495,10 +509,31 @@ function muatData(){
     else papar("Ralat pelayan: "+d.error);
   }).catch(function(){ papar("Tiada sambungan — memapar data tempatan"); bacaTempatan(); lukisSemua(); });
 }
+function ringkasLog(action, data){
+  var d = data||{};
+  var peta = {
+    addRekod:"Tambah rekod", editRekod:"Edit rekod", delRekod:"Hapus rekod",
+    addKelas:"Tambah kelas", editKelas:"Edit kelas", delKelas:"Hapus kelas",
+    addPemenang:"Isytihar pemenang", delPemenang:"Hapus pemenang",
+    editPemenang:"Kemas kini pemenang / pengesahan", bersihKelas:"Buang kelas berganda"
+  };
+  var b = peta[action]||action;
+  if(d.namaPelajar) b += ": "+d.namaPelajar+" ("+(d.kelas||"?")+") — "+(d.kesalahan||"");
+  else if(d.nama) b += ": T"+(d.tingkatan||"?")+" "+d.nama;
+  else if(d.kelas) b += ": "+d.kelas+(d.minggu?" · minggu "+d.minggu:"");
+  else if(d.id) b += " (ID "+d.id+")";
+  return b;
+}
+function butirLog(action, data){
+  var guru = "—";
+  try{ guru = localStorage.getItem("ks_guru") || "—"; }catch(e){}
+  return { id:"L"+Date.now(), timestamp:new Date().toISOString(),
+           peranan:PERANAN, guru:guru, tindakan:action, butiran:ringkasLog(action,data) };
+}
 function hantar(action, data, selepas){
   if(!API_URL){ simpanTempatan(); lukisSemua(); if(selepas) selepas(); return; }
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify({action:action,data:data})})
+    body:JSON.stringify({action:action,data:data,log:butirLog(action,data)})})
   .then(function(r){return r.json();})
   .then(function(d){ if(!d.ok) papar("Ralat: "+d.error); if(selepas) selepas(); })
   .catch(function(){ papar("Gagal hantar ke Google Sheet — disimpan sementara di pelayar"); simpanTempatan(); if(selepas) selepas(); });
@@ -781,34 +816,73 @@ function tahapRekod(r){
   var k = KESALAHAN.filter(function(x){return x.nama===r.kesalahan;})[0];
   return k ? k.tahap : "sederhana";
 }
-function lukisJadualRekod(){
-  var mod = document.getElementById("susunRekod").value;
-  var g = skorGuruPeta();
-  var data = st.rekod.slice();
+function susunData(data, mod, g){
   if(mod==="masaBaru") data.sort(function(a,b){return new Date(b.timestamp)-new Date(a.timestamp);});
   if(mod==="masaLama") data.sort(function(a,b){return new Date(a.timestamp)-new Date(b.timestamp);});
   if(mod==="nama")     data.sort(function(a,b){return String(a.namaPelajar).localeCompare(b.namaPelajar);});
   if(mod==="kelas")    data.sort(function(a,b){return String(a.kelas).localeCompare(b.kelas)||new Date(b.timestamp)-new Date(a.timestamp);});
   if(mod==="tahap")    data.sort(function(a,b){return URUTAN_TAHAP[tahapRekod(a)]-URUTAN_TAHAP[tahapRekod(b)];});
   if(mod==="guru")     data.sort(function(a,b){return (g[b.guru]||0)-(g[a.guru]||0)||String(a.guru).localeCompare(b.guru);});
-  var tb = document.getElementById("isiRekod");
-  if(!data.length){ tb.innerHTML = '<tr><td colspan="10" class="kosong">Tiada rekod lagi. Mulakan dengan borang di atas.</td></tr>'; return; }
+  return data;
+}
+function barisRekod(r, g){
   function p(n){return String(n).padStart(2,"0");}
-  tb.innerHTML = data.map(function(r){
-    var d = new Date(r.timestamp), t = tahapRekod(r);
-    return '<tr>'+
-      '<td style="font-family:var(--mono);font-size:.82rem">'+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+'<br>'+p(d.getHours())+':'+p(d.getMinutes())+'</td>'+
-      '<td><b>'+r.namaPelajar+'</b></td><td>'+r.jantina+'</td><td>'+r.kelas+'</td>'+
-      '<td><span class="pil '+WARNA_TAHAP[t]+'">'+r.kesalahan+'</span></td>'+
-      '<td style="font-family:var(--mono)">'+(r.mata>0?"+":"")+r.mata+'</td>'+
-      '<td style="font-size:.83rem;color:var(--ink-2)">'+(r.catatan||"—")+'</td>'+
-      '<td>'+r.guru+' <span class="pil rangka">'+(g[r.guru]||0)+' skor</span></td>'+
-      '<td style="white-space:nowrap">'+sahHTML('rekod',r)+'</td>'+
-      '<td class="tiadaCetak" style="white-space:nowrap">'+
-        '<button class="kecilB" onclick="salinAdu(\''+r.id+'\')" title="Salin untuk group Adu Duma">📢</button> '+
-        '<button class="kecilB" onclick="editRekod(\''+r.id+'\')">Edit</button> '+
-        '<button class="kecilB bahayaB" onclick="hapusDua(this,\'padamRekod\',\''+r.id+'\')">Hapus</button></td>'+
-    '</tr>';
+  var d = new Date(r.timestamp), t = tahapRekod(r);
+  return '<tr>'+
+    '<td style="font-family:var(--mono);font-size:.82rem">'+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+'<br>'+p(d.getHours())+':'+p(d.getMinutes())+'</td>'+
+    '<td><b>'+r.namaPelajar+'</b></td><td>'+r.jantina+'</td><td>'+r.kelas+'</td>'+
+    '<td><span class="pil '+WARNA_TAHAP[t]+'">'+r.kesalahan+'</span></td>'+
+    '<td style="font-family:var(--mono)">'+(r.mata>0?"+":"")+r.mata+'</td>'+
+    '<td style="font-size:.83rem;color:var(--ink-2)">'+(r.catatan||"—")+'</td>'+
+    '<td>'+r.guru+' <span class="pil rangka">'+(g[r.guru]||0)+' skor</span></td>'+
+    '<td style="white-space:nowrap">'+sahHTML('rekod',r)+'</td>'+
+    '<td class="tiadaCetak" style="white-space:nowrap">'+
+      '<button class="kecilB" onclick="salinAdu(\''+r.id+'\')" title="Salin untuk group Adu Duma">📢</button> '+
+      '<button class="kecilB" onclick="editRekod(\''+r.id+'\')">Edit</button> '+
+      '<button class="kecilB bahayaB" onclick="hapusDua(this,\'padamRekod\',\''+r.id+'\')">Hapus</button></td>'+
+  '</tr>';
+}
+var KEPALA_REKOD = '<thead><tr><th>Tarikh &amp; Masa</th><th>Pelajar</th><th>J</th><th>Kelas</th><th>Kesalahan</th><th>Mata</th><th>Catatan</th><th>Guru</th><th>Sah</th><th class="tiadaCetak">Tindakan</th></tr></thead>';
+
+function lukisJadualRekod(){
+  var mod = document.getElementById("susunRekod").value;
+  var g = skorGuruPeta();
+  var kini = kunciMinggu(new Date());
+  var data = susunData(st.rekod.filter(function(r){
+    return kunciMinggu(new Date(r.timestamp)) === kini;
+  }), mod, g);
+  var tb = document.getElementById("isiRekod");
+  tb.innerHTML = data.length
+    ? data.map(function(r){ return barisRekod(r, g); }).join("")
+    : '<tr><td colspan="10" class="kosong">Tiada rekod minggu ini. Rekod minggu-minggu lepas berada dalam 📁 Arkib Mingguan di bawah.</td></tr>';
+  lukisArkib(mod, g);
+}
+
+function lukisArkib(mod, g){
+  var kini = kunciMinggu(new Date());
+  var kumpul = {};
+  st.rekod.forEach(function(r){
+    var k = kunciMinggu(new Date(r.timestamp));
+    if(k === kini) return;                     /* minggu semasa kekal di jadual utama */
+    (kumpul[k] = kumpul[k] || []).push(r);
+  });
+  var minggu = Object.keys(kumpul).sort().reverse();
+  var el = document.getElementById("isiArkib");
+  if(!minggu.length){
+    el.innerHTML = '<div class="kosong">Belum ada folder — folder pertama tercipta secara automatik selepas minggu ini berakhir.</div>';
+    return;
+  }
+  el.innerHTML = minggu.map(function(k){
+    var senarai = susunData(kumpul[k].slice(), mod, g);
+    var ban = senarai.filter(function(r){ return String(r.ban)==="true" || r.ban===true; }).length;
+    return '<details class="folder">'+
+      '<summary><span class="ikonF">📁</span> Minggu '+labelMinggu(k)+
+      ' <span class="pil rangka">'+senarai.length+' rekod</span>'+
+      (ban ? ' <span class="pil ban">'+ban+' BAN</span>' : '')+
+      '</summary>'+
+      '<div class="isiFolder"><div class="gulung"><table>'+KEPALA_REKOD+'<tbody>'+
+      senarai.map(function(r){ return barisRekod(r, g); }).join("")+
+      '</tbody></table></div></div></details>';
   }).join("");
 }
 
@@ -931,7 +1005,9 @@ function lukisPemenang(){
     return '<tr><td>'+(p.label||p.minggu)+'</td><td><b>'+p.kelas+'</b></td>'+
       '<td style="font-family:var(--mono)">'+p.markah+'</td><td>'+p.salam+'</td><td>'+(p.guru||"—")+'</td>'+
       '<td style="white-space:nowrap">'+sahHTML('pemenang',p)+'</td>'+
-      '<td class="tiadaCetak"><button class="kecilB bahayaB" onclick="hapusDua(this,\'padamPemenang\',\''+p.id+'\')">Hapus</button></td></tr>';
+      '<td class="tiadaCetak">'+(PERANAN==="admin"
+        ? '<button class="kecilB bahayaB" onclick="hapusDua(this,\'padamPemenang\',\''+p.id+'\')">Hapus</button>'
+        : '<span style="font-size:.75rem;color:var(--ink-2)">🔒</span>')+'</td></tr>';
   }).join("") : '<tr><td colspan="7" class="kosong">Belum ada pemenang diisytiharkan.</td></tr>';
 
   var kira = {};
@@ -953,6 +1029,7 @@ function simpanKelas(e){
              tingkatan: document.getElementById("k_ting").value.trim(),
              nama: document.getElementById("k_nama").value.trim()};
   if(id){
+    if(PERANAN!=="admin"){ papar("Edit kelas hanya untuk KGD / GPK HEM"); batalKelas(); return; }
     st.kelas = st.kelas.map(function(k){return k.id===id ? rec : k;});
     hantar("editKelas", rec); papar("Kelas dikemas kini ✓");
   } else {
@@ -964,6 +1041,7 @@ function simpanKelas(e){
   batalKelas(); simpanTempatan(); lukisSemua();
 }
 function editKelas(id){
+  if(PERANAN!=="admin"){ papar("Edit kelas hanya untuk KGD / GPK HEM"); return; }
   var k = st.kelas.filter(function(x){return x.id===id;})[0]; if(!k) return;
   document.getElementById("k_id").value = k.id;
   document.getElementById("k_ting").value = k.tingkatan;
@@ -978,6 +1056,7 @@ function batalKelas(){
   document.getElementById("k_batal").style.display = "none";
 }
 function padamKelas(id){
+  if(PERANAN!=="admin"){ papar("Hapus kelas hanya untuk KGD / GPK HEM"); return; }
   var idx = -1;
   for(var i=0;i<st.kelas.length;i++){ if(st.kelas[i].id===id){ idx=i; break; } }
   if(idx < 0) return;
@@ -991,6 +1070,7 @@ function kiraPendua(){
   return jum;
 }
 function bersihkanPendua(){
+  if(PERANAN!=="admin"){ papar("Buang pendua hanya untuk KGD / GPK HEM"); return; }
   var nampak = {}, baru = [];
   st.kelas.forEach(function(k){ var c=kunciKelasC(k); if(!nampak[c]){ nampak[c]=1; baru.push(k); } });
   var dibuang = st.kelas.length - baru.length;
@@ -1007,9 +1087,12 @@ function lukisKelasCRUD(){
     '<button class="kecilB" style="margin-left:8px" onclick="bersihkanPendua()">🧹 Buang Pendua Automatik</button></div>' : "";
   var data = st.kelas.slice().sort(bandingKelas);
   document.getElementById("isiKelas").innerHTML = data.length ? data.map(function(k){
+    var aksi = PERANAN==="admin"
+      ? '<button class="kecilB" onclick="editKelas(\''+k.id+'\')">Edit</button> '+
+        '<button class="kecilB bahayaB" onclick="hapusDua(this,\'padamKelas\',\''+k.id+'\')">Hapus</button>'
+      : '<span style="font-size:.75rem;color:var(--ink-2)">🔒 admin</span>';
     return '<tr><td>'+labelTing(k.tingkatan)+'</td><td><b>'+k.nama+'</b></td>'+
-      '<td class="tiadaCetak"><button class="kecilB" onclick="editKelas(\''+k.id+'\')">Edit</button> '+
-      '<button class="kecilB bahayaB" onclick="hapusDua(this,\'padamKelas\',\''+k.id+'\')">Hapus</button></td></tr>';
+      '<td class="tiadaCetak">'+aksi+'</td></tr>';
   }).join("") : '<tr><td colspan="3" class="kosong">Tiada kelas.</td></tr>';
 }
 
